@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="hu">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111a17"><title>Vakóra · Pókeridőzítő</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101613;color:#eff3ea;font:16px/1.45 system-ui,sans-serif}main{max-width:1020px;margin:auto;padding:20px}header,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding-bottom:18px;border-bottom:1px solid #344136;margin-bottom:24px}.brand{font-size:23px;font-weight:850;letter-spacing:-1px}.brand i{font-style:normal;color:#cced98;margin-right:8px}header small,.muted,label{color:#b0beb1}h1,h2,p{margin:0}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.05em;margin-bottom:18px}h2{font-size:20px;letter-spacing:-.03em}.layout{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}.panel,.clock{border:1px solid #39483c;border-radius:20px;background:#1a221d;padding:22px}.clock{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#285743,#17372a 82%);text-align:center}.clock:before,.clock:after{content:"";position:absolute;pointer-events:none;border:1px solid #77998136;width:135%;height:100%;border-radius:50%;left:-18%;top:-85%}.clock:after{top:86%}.clock>*{position:relative;z-index:1}.tag{font:700 12px/1.3 system-ui;letter-spacing:.1em;text-transform:uppercase;color:#cfdeb9}.status{border:1px solid #739a78;border-radius:30px;padding:4px 10px;font-size:12px}.digits{font:650 clamp(56px,12vw,106px)/1.25 ui-monospace,Consolas,monospace;letter-spacing:-.085em;margin:19px 0 8px;font-variant-numeric:tabular-nums}progress{width:100%;height:5px;border:0;border-radius:5px;overflow:hidden;background:#45634e}progress::-webkit-progress-bar{background:#45634e}progress::-webkit-progress-value{background:#c9ec98}progress::-moz-progress-bar{background:#c9ec98}.blinds{display:grid;grid-template-columns:1fr 1fr;margin:18px 0}.blinds>div+div{border-left:1px solid #55765c}.blinds small{display:block;color:#ccdbce}.blinds b{font-size:31px}.actions{justify-content:center;flex-wrap:wrap}button,select,input{font:inherit;border:1px solid #4b5a4f;border-radius:10px;background:#202c24;color:#edf2e8;min-height:44px;padding:8px 12px}button{font-weight:650;cursor:pointer}button:disabled,select:disabled,input:disabled{opacity:.55;cursor:default}.primary{background:#cbed9c;color:#15251b;border-color:#cbed9c;flex:1}.panel{margin-bottom:16px}.left .panel{margin-top:16px}label{display:block;font-size:14px;margin-top:14px}select,input{width:100%;margin-top:5px}label.check{display:flex;align-items:center;gap:9px}.check input{width:19px;min-height:20px;accent-color:#cbed9c}.hint{font-size:14px;margin:12px 0;color:#ccdeb9}.levels{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}.level{background:#252f27;border-radius:9px;text-align:center;padding:7px 0;font-weight:700}.level small{display:block;font:10px ui-monospace,monospace;color:#acb9aa}.active{background:#cbed9c;color:#16251a}.active small{color:#45603c}.full{width:100%;margin-top:12px}details{margin-top:17px;border-top:1px solid #39483c;padding-top:14px}summary{cursor:pointer;font-weight:650}#notice{font-size:14px;color:#d0e8b3}.reset{margin-top:14px}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ecc779} [hidden]{display:none!important}@media(max-width:720px){main{padding:14px}.layout{display:flex;flex-direction:column}.left,aside{width:100%}.panel,.clock{padding:17px}.left .panel{margin-bottom:0}header{margin-bottom:14px}.digits{font-size:clamp(62px,19vw,90px)}}
+.timing{margin-top:16px;border-top:1px solid #54725f;padding-top:12px;color:#d9e8d4;font-size:14px}.timing b{display:block;color:white}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair>*{min-width:0}input,select{min-width:0;color-scheme:dark}.estimate{padding:10px 12px;border-left:3px solid #9db980;background:#242f26}.hint:empty{display:none}
+
+.top-tools{display:flex;align-items:center;gap:12px}
+#options{display:none}
+@media (orientation:landscape) and (max-height:600px) and (max-width:1100px){
+  html{scroll-padding:8px}
+  main.playing{padding:5px;max-width:none}
+  .playing header,.playing h1,.playing .left>.panel,.playing aside,.playing #skip,.playing #breaks{display:none}
+  .playing.show-extra aside,.playing.show-extra .left>.panel,.playing.show-extra #skip{display:block}
+  .playing .layout{display:block}
+  .playing .clock{min-height:calc(100dvh - 10px);padding:8px clamp(14px,4vw,48px);display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto 1fr auto auto;gap:5px 16px;align-items:center}
+  .playing .clock>.row{grid-column:1/-1}
+  .playing #options{display:inline-block;background:transparent;font-size:13px;color:#d9e8d4}
+  .playing .digits{grid-area:2/1;margin:0;font-size:clamp(54px,min(13vw,28dvh),140px);line-height:1}
+  .playing .blinds{grid-area:2/2;margin:0}
+  .playing .blinds b{font-size:clamp(30px,min(7vw,14dvh),70px);line-height:1.15}
+  .playing .blinds small{font-size:clamp(12px,1.8vw,16px)}
+  .playing progress{grid-area:3/1/4/3}
+  .playing .actions{grid-area:4/1;flex-wrap:nowrap;gap:6px}
+  .playing .actions button{white-space:nowrap;padding:7px 10px}
+  .playing .timing{grid-area:4/2;border:0;margin:0;padding:0}
+  .playing.show-extra .actions{flex-wrap:wrap}
+  .playing.show-extra aside{margin-top:12px}
+}
+.upcoming{grid-column:1/-1;margin-top:6px;color:#bfd0c3;font-size:13px;font-weight:400}</style>
+<main id="table"><header><span class="brand"><i>♠</i>Vakóra</span><small>A győztes mindent visz</small></header><h1>Pókeridőzítő</h1>
+<div class="layout"><div class="left"><section class="clock"><div class="row"><span class="tag" id="level"></span><div class="top-tools"><span class="status" id="status"></span><button id="options" aria-expanded="false" aria-controls="extra">Részletek</button></div></div><div class="digits" id="time"></div><progress id="bar" max="1" aria-label="Szintből hátralévő idő"></progress><div class="blinds"><div><small>Kisvak</small><b id="sb"></b></div><div><small>Nagyvak</small><b id="bb"></b></div><p class="upcoming" id="preview">Következő nagyvak: <span id="next"></span></p></div><div class="actions"><button id="less" hidden aria-label="Egy perc levonása a szintből">−1 perc</button><button id="play" class="primary"></button><button id="more" hidden aria-label="Egy perc hozzáadása a szinthez">+1 perc</button><button id="skip">Szintlépés ›</button></div><div class="timing" id="timing"><b id="deadline"></b><span id="breaks"></span></div></section>
+<section class="panel"><h2>Vaksor</h2><div class="levels" id="levels"></div></section></div>
+<aside id="extra"><section class="panel"><h2>Játékbeállítások</h2><label>Meddig játszunk?<select id="schedule"><option value="180">3 órát mostantól</option><option value="150">2 és fél órát mostantól</option><option value="clock">Befejezés megadott időpontban</option><option value="custom">Más időtartam</option></select></label>
+<label id="clockLabel" hidden>Tervezett befejezés<input type="time" id="finish" required></label>
+<label id="durationLabel" hidden>Az este teljes hossza (perc)<input id="duration" type="number" min="10" max="1440" required></label>
+<div class="pair"><label>Szünetkeret (perc)<input type="number" id="rest" min="0" max="240" required></label><label>Játékosok száma<input id="players" type="number" min="2" max="30" step="1" required></label></div><label>Szintidő<select id="mode"><option value="auto">Automatikus ajánlás</option><option value="manual">Saját szintidő</option></select></label><label id="manualLabel" hidden>Perc szintenként<input id="minutes" type="number" min="1" max="240" required value="12"></label><p class="hint estimate" id="hint"></p><label class="check"><input type="checkbox" id="sound" checked>Hangjelzés szintváltáskor</label>
+<details id="profiles"><summary>Mentett beállítások</summary><label>Beállítás kiválasztása<select id="saved"></select></label><label>Mentés új néven<input id="name" maxlength="48" placeholder="Pl. Péntek esti póker"></label><button id="save" class="full">Beállítás mentése</button></details><button id="reset" class="reset full" hidden>Játék lezárása</button><p role="status" id="notice"></p></section></aside></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), blinds=[20,30,40,50,100,150,200,300,400,600,800,1000];
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('vakora1-'+key))??fallback}catch{return fallback}};
+function write(key,value){try{localStorage.setItem('vakora1-'+key,JSON.stringify(value));return true}catch{$('notice').textContent='Ezen a böngészőn a mentés nem elérhető.';return false}}
+const minute=60000;
+const defaults={schedule:'180',duration:180,finish:'00:00',rest:30,players:7,mode:'auto',minutes:15,sound:true};
+function normalize(value){
+  const settings={...defaults,...value};
+  if(value && !value.schedule) settings.schedule='custom';
+  return settings;
+}
+let settings=normalize(read('settings',null)), presets=read('presets',[]), game=read('game',null),ctx;
+const fields=['schedule','duration','finish','rest','players','mode','minutes'];
+function fill(){
+  for(const id of fields) $(id).value=settings[id];
+  $('sound').checked=settings.sound;
+}
+function target(now,s){
+  if(s.schedule!=='clock'){
+    const minutes=s.schedule==='custom'?s.duration:Number(s.schedule);
+    return now+minutes*minute;
+  }
+  const [hours,minutes]=s.finish.split(':').map(Number);
+  const end=new Date(now);
+  end.setHours(hours,minutes,0,0);
+  if(end.getTime()<=now) end.setDate(end.getDate()+1);
+  return end.getTime();
+}
+function plan(now,s){
+  const end=target(now,s);
+  const available=Math.round((end-now)/minute)-s.rest;
+  const levels=s.players<=5?9:s.players>=9?11:10;
+  const minutes=s.mode==='manual'?s.minutes:Math.max(1,Math.round(available/levels));
+  return {end,available,minutes};
+}
+function sync(){
+  const required=['players','rest'];
+  if($('schedule').value==='custom') required.push('duration');
+  if($('schedule').value==='clock') required.push('finish');
+  if($('mode').value==='manual') required.push('minutes');
+  if(!required.every(id=>$(id).reportValidity())) return false;
+  for(const id of fields){
+    const value=$(id).value;
+    if(value!=='') settings[id]=['rest','minutes','duration','players'].includes(id)?Number(value):value;
+  }
+  settings.sound=$('sound').checked;
+  write('settings',settings);
+  return true;
+}
+function clockTime(ms){return new Date(ms).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'})}
+function elapsed(ms){
+  const seconds=Math.max(0,Math.floor(ms/1000));
+  return Math.floor(seconds/60)+' p '+String(seconds%60).padStart(2,'0')+' mp';
+}
+const saveGame=()=>write('game',game);
+function beep(){if(!settings.sound||!ctx||ctx.state!=='running')return;const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=740;gain.gain.setValueAtTime(.12,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.36);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.36)}
+function render(){const now=Date.now();if(game?.running&&game.end<=now){const steps=Math.min(11-game.index,1+Math.floor((now-game.end)/game.span));game.index+=steps;game.end+=steps*game.span;if(game.index===11&&game.end<=now){game.running=false;game.finished=true;game.remaining=0}beep();saveGame()}
+const i=game?.index??0,planNow=plan(now,settings),span=game?.span??planNow.minutes*minute,ms=game?(game.running?game.end-now:game.remaining):span,sec=Math.max(0,Math.ceil(ms/1000));
+$('time').textContent=game?.finished?'∞':String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');$('bar').value=ms/span;$('level').textContent=(i+1)+'. szint / 12';$('status').textContent=game?(game.finished?'Utolsó vak':game.running?'Játékban':'Szünet'):'Indításra kész';$('sb').textContent=blinds[i]/2;$('bb').textContent=blinds[i];$('preview').hidden=i===blinds.length-1;$('next').textContent=blinds[i+1]??'—';$('play').textContent=game?(game.finished?'A vak marad 1000':game.running?'Ⅱ Szünet':'▶ Folytatás'):'▶ Játék indítása';$('play').disabled=!!game?.finished;$('skip').disabled=!game||i===11;$('reset').hidden=!game;
+$('table').classList.toggle('playing',!!game);
+$('less').hidden=$('more').hidden=!game||!!game.finished;
+for(const id of [...fields,'saved']) $(id).disabled=!!game;
+$('manualLabel').hidden=$('mode').value!=='manual';
+$('clockLabel').hidden=$('schedule').value!=='clock';
+$('durationLabel').hidden=$('schedule').value!=='custom';
+const end=game?game.target:planNow.end;
+$('deadline').textContent=end ? 'Célidő '+clockTime(end)+' · '+(now<end?'még '+Math.ceil((end-now)/minute)+' perc':Math.floor((now-end)/minute)+' perce elmúlt') : 'Korábban indított játék';
+const used=(game?.pausedTotal??0)+(game?.pausedAt!=null?now-game.pausedAt:0);
+$('breaks').textContent=game?'Összes szünet: '+elapsed(used)+(game.pausedAt!=null?' · Most: '+elapsed(now-game.pausedAt):''):'Tervezett szünet: '+settings.rest+' perc';
+if(game){
+  $('hint').textContent=settings.players+' játékos · '+game.span/minute+' perces szintek';
+}else if(planNow.available<=0){
+  $('hint').textContent='A szünetkeret kitölti az estét. Adj meg későbbi célidőt vagy rövidebb szünetet.';
+  $('play').disabled=true;
+  $('time').textContent='—';
+}else{
+  const when=now+(settings.rest+10*planNow.minutes)*minute;
+  $('hint').textContent=planNow.available+' perc játékra '+(settings.mode==='auto'?'ajánlott':'választott')+' szintidő: '+planNow.minutes+' perc. A teljes szünetkerettel számolva '+clockTime(when)+' körül indul a 800-as nagyvak.';
+}
+Array.from($('levels').children).forEach((el,n)=>el.classList.toggle('active',n===i))}
+function list(){const s=$('saved');s.replaceChildren(new Option(presets.length?'Válassz beállítást…':'Még nincs mentés',''));presets.forEach((p,i)=>s.add(new Option(p.name,i)))}
+for(const [i,v] of blinds.entries()){const d=document.createElement('div');d.className='level';d.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small>'+v;$('levels').append(d)}
+fill();list();render();setInterval(render,250);
+for(const id of [...fields,'sound'])$(id).onchange=()=>{sync();render()};
+$('play').onclick=()=>{
+  if(!game&&!sync())return;
+  render();
+  if($('play').disabled)return;
+  try{ctx??=new AudioContext();ctx.resume().catch(()=>{})}catch{}
+  const now=Date.now();
+  if(!game){
+    const p=plan(now,settings), span=p.minutes*minute;
+    game={index:0,span,remaining:span,running:true,end:now+span,target:p.end,pausedTotal:0};
+  }else if(game.running){
+    game.remaining=Math.max(0,game.end-now);
+    game.running=false;
+    game.pausedAt=now;
+  }else{
+    if(game.pausedAt!=null)game.pausedTotal=(game.pausedTotal??0)+now-game.pausedAt;
+    game.pausedAt=null;
+    game.end=now+game.remaining;
+    game.running=true;
+  }
+  saveGame();render();
+};
+function adjustRemaining(delta){
+  render();
+  if(!game||game.finished)return;
+  const now=Date.now();
+  const remaining=game.running?game.end-now:game.remaining;
+  game.remaining=Math.max(0,remaining+delta*minute);
+  if(game.running) game.end=now+game.remaining;
+  saveGame();
+  render();
+}
+$('less').onclick=()=>adjustRemaining(-1);
+$('more').onclick=()=>adjustRemaining(1);
+$('options').onclick=()=>{
+  const expanded=$('table').classList.toggle('show-extra');
+  $('options').setAttribute('aria-expanded',String(expanded));
+  if(expanded) $('extra').scrollIntoView({block:'start'});
+};
+$('skip').onclick=()=>{if(!game||game.index>=11||!confirm('Induljon a következő vakszint?'))return;render();if(game.index>=11)return;game.index++;game.remaining=game.span;game.end=Date.now()+game.span;beep();saveGame();render()};
+$('reset').onclick=()=>{if(confirm('Lezárod ezt a játékot?')){game=null;$('table').classList.toggle('show-extra',false);$('options').setAttribute('aria-expanded','false');saveGame();render()}};
+$('save').onclick=()=>{if(!sync())return;const n=$('name').value.trim();if(!n){$('notice').textContent='Adj nevet a beállításnak.';$('name').focus();return}const index=presets.findIndex(p=>p.name===n);if(index>=0&&!confirm('Felülírod a meglévő beállítást?'))return;const p={name:n,settings:{...settings}};if(index>=0)presets[index]=p;else presets.push(p);if(write('presets',presets))$('notice').textContent='Mentve: '+n;list();$('name').value=''};
+$('saved').onchange=()=>{if(game||$('saved').value==='')return;const p=presets[+$('saved').value];settings=normalize(p.settings);fill();write('settings',settings);render();$('notice').textContent='Betöltve: '+p.name};
+</script></html>
+
